@@ -1,0 +1,2 @@
+# Hyrule Audio Converter
+Upload all files to a GitHub repository. On Render create a Web Service from that repository, select Docker and a free instance if available. Deploy and open the assigned URL. YouTube may block cloud IPs; no bypass is included. Only use authorized content. This prototype limits concurrent conversions to one and videos to ten minutes. Before unrestricted public use add authentication, rate limits and monitoring. Local test: docker build -t hyrule . && docker run -p 10000:10000 hyrule

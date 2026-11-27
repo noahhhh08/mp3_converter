@@ -1,0 +1,766 @@
+
+/* ==========================================
+   HYRULE AUDIO CONVERTER
+   Collector's Guide Edition
+   ========================================== */
+
+:root {
+    --gold: #cbb68a;
+    --blue: #69d5e9;
+    --muted: #a49b96;
+    --text: #eee5d5;
+    --background: #100607;
+    --panel: #180f12;
+    --border: #bdb5b2;
+
+    /* Shiekah-inspiriertes Hintergrundmuster */
+
+    --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='150' viewBox='0 0 180 150'%3E%3Cg fill='none' stroke='%23765b59' stroke-width='2' opacity='.23'%3E%3Ccircle cx='45' cy='45' r='12'/%3E%3Ccircle cx='45' cy='45' r='20'/%3E%3Ccircle cx='45' cy='45' r='28'/%3E%3Ccircle cx='135' cy='120' r='15'/%3E%3Ccircle cx='135' cy='120' r='24'/%3E%3Ccircle cx='135' cy='120' r='33'/%3E%3Cpath d='M0 90Q45 125 90 65T180 20M0 99Q45 134 90 74T180 29M0 108Q45 143 90 83T180 38M0 117Q45 152 90 92T180 47M90 0Q110 40 180 65M100 0Q120 35 180 55'/%3E%3C/g%3E%3C/svg%3E");
+
+    --runes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='30'%3E%3Cg fill='none' stroke='%2369d5e9' stroke-width='3'%3E%3Ccircle cx='50' cy='15' r='5'/%3E%3Ccircle cx='50' cy='15' r='11'/%3E%3Cpath d='M32 0Q20 15 32 30M68 0Q80 15 68 30M2 0Q2 13 14 15T26 30M26 0Q26 13 14 15T2 30M74 0Q74 13 86 15T98 30M98 0Q98 13 86 15T74 30'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ==========================================
+   GRUNDEINSTELLUNGEN
+   ========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.6;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+a {
+    color: var(--gold);
+    text-decoration: none;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: 0.5;
+}
+
+/* Alte Berglandschaft ausblenden */
+
+.land {
+    display: none;
+}
+
+/* ==========================================
+   NAVIGATION
+   ========================================== */
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 25px 6%;
+    border-bottom: 1px solid #756459;
+}
+
+.brand {
+    color: var(--gold);
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 5px;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+nav a {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+nav a:hover {
+    color: var(--blue);
+}
+
+/* ==========================================
+   HERO UND TITEL
+   ========================================== */
+
+main {
+    max-width: 1000px;
+    margin: auto;
+    padding: 35px 40px;
+}
+
+.hero {
+    position: relative;
+    text-align: center;
+    padding: 45px 0 60px;
+    margin-bottom: 45px;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 30px;
+    background-image: var(--runes);
+    background-repeat: repeat-x;
+}
+
+.hero small {
+    color: var(--gold);
+    letter-spacing: 6px;
+    font-size: 11px;
+}
+
+h1 {
+    color: var(--gold);
+    font-size: clamp(38px, 7vw, 80px);
+    line-height: 1.05;
+    text-transform: uppercase;
+    margin: 20px 0;
+    letter-spacing: 2px;
+    text-shadow: 3px 4px #000;
+}
+
+.hero p {
+    color: var(--blue);
+    font-size: 15px;
+    letter-spacing: 2px;
+    font-style: italic;
+}
+
+.ornament {
+    color: var(--gold);
+    letter-spacing: 6px;
+    margin: 20px 0;
+}
+
+/* ==========================================
+   TRIFORCE
+   ========================================== */
+
+.triforce {
+    position: relative;
+    width: 84px;
+    height: 74px;
+    margin: 0 auto 25px;
+    filter: drop-shadow(0 0 12px #cbb68a44);
+    animation: floating 5s ease-in-out infinite;
+}
+
+.triforce i {
+    position: absolute;
+    width: 42px;
+    height: 37px;
+    background: linear-gradient(
+        135deg,
+        #e6d5ad,
+        #8d7448
+    );
+    clip-path: polygon(
+        50% 0,
+        100% 100%,
+        0 100%
+    );
+}
+
+.triforce i:nth-child(1) {
+    left: 21px;
+    top: 0;
+}
+
+.triforce i:nth-child(2) {
+    left: 0;
+    top: 37px;
+}
+
+.triforce i:nth-child(3) {
+    left: 42px;
+    top: 37px;
+}
+
+@keyframes floating {
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+/* ==========================================
+   KAPITEL UND PANELS
+   ========================================== */
+
+.panel {
+    position: relative;
+    background-color: var(--panel);
+    background-image: var(--pattern);
+    border: 1px solid var(--border);
+    padding: 35px;
+    margin: 40px 0;
+    border-radius: 0;
+}
+
+.panel > small {
+    display: block;
+    color: var(--blue);
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+}
+
+.panel h2 {
+    color: var(--text);
+    font-size: 28px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin: 10px 0 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel p {
+    color: var(--text);
+    font-size: 15px;
+}
+
+.panel::before {
+    position: absolute;
+    top: -28px;
+    left: -24px;
+    color: var(--blue);
+    font-size: 64px;
+    font-weight: bold;
+    font-style: italic;
+    line-height: 1;
+    text-shadow: 3px 3px var(--background);
+}
+
+#converter::before {
+    content: "1";
+}
+
+#journal::before {
+    content: "2";
+}
+
+/* ==========================================
+   FORMULAR
+   ========================================== */
+
+form {
+    margin-top: 30px;
+}
+
+form > label,
+legend {
+    color: var(--blue);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+input[type="url"] {
+    display: block;
+    width: 100%;
+    background: #0d0708;
+    border: 1px solid #8e8583;
+    color: var(--text);
+    padding: 17px;
+    margin: 10px 0 25px;
+    border-radius: 0;
+    outline: none;
+}
+
+input[type="url"]::placeholder {
+    color: #746966;
+}
+
+input[type="url"]:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 15px #69d5e922;
+}
+
+fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* ==========================================
+   SPIRIT ORBS
+   ========================================== */
+
+.orbs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 15px 0 25px;
+}
+
+.orbs label {
+    position: relative;
+    cursor: pointer;
+}
+
+.orbs input {
+    position: absolute;
+    opacity: 0;
+}
+
+.orbs span {
+    display: block;
+    text-align: center;
+    padding: 25px 10px;
+    background-color: #10080b;
+    background-image: var(--pattern);
+    border: 1px solid #756b6b;
+    transition: 0.25s;
+}
+
+.orbs span:hover {
+    border-color: var(--gold);
+    transform: translateY(-3px);
+}
+
+.orbs input:checked + span {
+    border-color: var(--blue);
+    background-color: #102027;
+    box-shadow:
+        inset 0 0 25px #69d5e915,
+        0 0 15px #69d5e922;
+}
+
+.orbs input:focus-visible + span {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+.orbs b {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 15px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    outline: 1px dashed currentColor;
+    outline-offset: -8px;
+    font-size: 35px;
+    color: #8cce9a;
+    text-shadow: 0 0 15px currentColor;
+    box-shadow: inset 0 0 20px #8cce9a22;
+}
+
+.orbs label:nth-child(2) b {
+    color: var(--blue);
+}
+
+.orbs label:nth-child(3) b {
+    color: var(--gold);
+}
+
+.orbs small {
+    display: block;
+    color: var(--muted);
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+/* ==========================================
+   BUTTONS
+   ========================================== */
+
+button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--gold);
+    padding: 10px 18px;
+    border-radius: 0;
+    transition: 0.25s;
+}
+
+button:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+}
+
+#go {
+    display: block;
+    width: 100%;
+    margin-top: 25px;
+    padding: 18px;
+    background-color: #11252d;
+    background-image: var(--pattern);
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+}
+
+#go:hover {
+    background-color: #193b45;
+    box-shadow: 0 0 25px #69d5e933;
+}
+
+.rights {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+input[type="checkbox"] {
+    accent-color: var(--blue);
+}
+
+/* ==========================================
+   AUSDAUERANZEIGE
+   ========================================== */
+
+#status {
+    color: var(--blue);
+    font-size: 14px;
+    text-align: center;
+}
+
+progress {
+    display: block;
+    width: 100%;
+    height: 12px;
+    accent-color: #86c99a;
+    margin: 15px 0;
+    border: 1px solid #86c99a;
+    border-radius: 0;
+}
+
+progress:indeterminate {
+    appearance: none;
+    background: linear-gradient(
+        90deg,
+        #10251a,
+        #86c99a,
+        #10251a
+    );
+    background-size: 200% 100%;
+    animation: stamina 1.5s linear infinite;
+}
+
+progress:indeterminate::-webkit-progress-bar {
+    background: transparent;
+}
+
+@keyframes stamina {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: 0% 0;
+    }
+}
+
+/* ==========================================
+   SCHATZTRUHE
+   ========================================== */
+
+#download {
+    display: block;
+    width: 100%;
+    padding: 18px;
+    margin-top: 20px;
+    text-align: center;
+    background-color: #302617;
+    background-image: var(--pattern);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#download:hover {
+    background-color: #4c3c22;
+    box-shadow: 0 0 20px #cbb68a44;
+}
+
+.panel .hint {
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* ==========================================
+   KROG-SAMEN
+   ========================================== */
+
+.reward {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    margin: 25px 0;
+    background-color: #10080b;
+    background-image: var(--pattern);
+    border: 1px solid var(--border);
+}
+
+.reward b {
+    color: var(--gold);
+    font-size: 45px;
+    text-shadow: 0 0 15px #cbb68a44;
+}
+
+.reward strong {
+    margin-left: auto;
+    font-size: 40px;
+    color: var(--blue);
+}
+
+.reward small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* ==========================================
+   ABENTEUERJOURNAL
+   ========================================== */
+
+#history {
+    padding: 0;
+    list-style: none;
+    margin: 25px 0;
+}
+
+#history li {
+    position: relative;
+    padding: 15px 10px 15px 25px;
+    border-bottom: 1px solid #534448;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+#history li::before {
+    content: "◈";
+    position: absolute;
+    left: 0;
+    color: var(--blue);
+}
+
+#history:empty::before {
+    content: "Dein Abenteuer hat gerade erst begonnen.";
+    color: var(--muted);
+    font-style: italic;
+    font-size: 14px;
+}
+
+/* ==========================================
+   SEITLICHES INHALTSVERZEICHNIS
+   ========================================== */
+
+@media (min-width: 1200px) {
+
+    main {
+        margin-left: auto;
+        margin-right: auto;
+        width: calc(100% - 260px);
+    }
+
+    nav {
+        position: fixed;
+        top: 150px;
+        right: 20px;
+        width: 125px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 25px;
+        border-left: 1px solid var(--border);
+        padding-left: 15px;
+        z-index: 10;
+    }
+
+    nav a {
+        position: relative;
+        font-size: 11px;
+    }
+
+    nav a::before {
+        content: "◇";
+        position: absolute;
+        left: -21px;
+        color: var(--gold);
+        background: var(--background);
+    }
+
+    nav button {
+        border: none;
+        padding: 0;
+        text-align: left;
+        font-size: 11px;
+        text-transform: uppercase;
+    }
+}
+
+/* ==========================================
+   TAGMODUS – PERGAMENT EDITION
+   ========================================== */
+
+body.day {
+    --background: #ded2b8;
+    --panel: #eee4cf;
+    --text: #30221d;
+    --muted: #78695c;
+    --gold: #796038;
+    --blue: #226b80;
+    --border: #796b58;
+}
+
+body.day h1 {
+    text-shadow: none;
+}
+
+body.day .orbs span,
+body.day .reward,
+body.day input[type="url"] {
+    background-color: #d5c7ac;
+    color: #30221d;
+}
+
+body.day .orbs input:checked + span {
+    background-color: #b6d0d1;
+}
+
+body.day #go {
+    background-color: #c2d5d6;
+}
+
+body.day #download {
+    background-color: #d5c29b;
+}
+
+/* ==========================================
+   FOOTER
+   ========================================== */
+
+footer {
+    text-align: center;
+    color: var(--gold);
+    padding: 30px 20px 45px;
+    border-top: 1px solid #756459;
+    letter-spacing: 2px;
+}
+
+footer p {
+    font-style: italic;
+    font-size: 14px;
+}
+
+footer small {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    header {
+        padding: 15px;
+    }
+
+    .brand {
+        font-size: 15px;
+    }
+
+    nav a {
+        display: none;
+    }
+
+    main {
+        padding: 20px;
+    }
+
+    .hero {
+        padding-top: 25px;
+    }
+
+    .hero small {
+        letter-spacing: 3px;
+    }
+
+    .panel {
+        padding: 20px;
+    }
+
+    .panel::before {
+        font-size: 48px;
+        left: -12px;
+        top: -25px;
+    }
+
+    .panel h2 {
+        font-size: 21px;
+    }
+
+    .orbs {
+        gap: 7px;
+    }
+
+    .orbs span {
+        padding: 15px 3px;
+        font-size: 12px;
+    }
+
+    .orbs b {
+        width: 45px;
+        height: 45px;
+        font-size: 23px;
+    }
+
+    #go {
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}

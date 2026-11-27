@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Hyrule Audio Converter – Entdecke die Klänge deines Abenteuers.">
+
+    <title>Hyrule Audio Converter</title>
+
+    <!-- CSS-Verknüpfung -->
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- JavaScript-Verknüpfung -->
+
+    <script src="/static/script.js" defer></script>
+
+</head>
+
+<body>
+
+    <!-- ======================================
+         NAVIGATION
+         ====================================== -->
+
+    <header>
+
+        <a class="brand" href="#">
+
+            ▲ HYRULE
+
+        </a>
+
+        <nav>
+
+            <a href="#converter">
+                Konverter
+            </a>
+
+            <a href="#journal">
+                Journal
+            </a>
+
+            <button id="mode" type="button">
+                ☾ Tag / Nacht
+            </button>
+
+        </nav>
+
+    </header>
+
+
+    <main>
+
+        <!-- ==================================
+             HERO
+             ================================== -->
+
+        <section class="hero">
+
+            <div class="triforce" aria-hidden="true">
+
+                <i></i>
+                <i></i>
+                <i></i>
+
+            </div>
+
+            <small>
+                DER SCHREIN DER KLÄNGE
+            </small>
+
+            <h1>
+
+                Hyrule<br>
+                Audio Converter
+
+            </h1>
+
+            <div class="ornament">
+
+                ━━━━ ◈ ━━━━
+
+            </div>
+
+            <p>
+
+                Entdecke die Klänge deines Abenteuers.
+
+            </p>
+
+        </section>
+
+
+        <!-- ==================================
+             SCHREIN 01 – KONVERTER
+             ================================== -->
+
+        <section class="panel" id="converter">
+
+            <small>SCHREIN 01</small>
+
+            <h2>Shiekah-Konverter</h2>
+
+            <p>
+
+                Verwandle dein Video in einen
+                musikalischen Schatz.
+
+            </p>
+
+
+            <form id="form">
+
+                <!-- YouTube-Link -->
+
+                <label for="url">
+
+                    YouTube-Link
+
+                </label>
+
+                <input
+                    type="url"
+                    id="url"
+                    name="url"
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    required
+                >
+
+
+                <!-- Audioqualität -->
+
+                <fieldset>
+
+                    <legend>
+
+                        Spirit Orb – Audioqualität
+
+                    </legend>
+
+                    <div class="orbs">
+
+                        <!-- Reisender -->
+
+                        <label>
+
+                            <input
+                                type="radio"
+                                name="quality"
+                                value="128"
+                            >
+
+                            <span>
+
+                                <b>◈</b>
+
+                                Reisender
+
+                                <small>128 kbps</small>
+
+                            </span>
+
+                        </label>
+
+
+                        <!-- Held -->
+
+                        <label>
+
+                            <input
+                                type="radio"
+                                name="quality"
+                                value="192"
+                                checked
+                            >
+
+                            <span>
+
+                                <b>◈</b>
+
+                                Held
+
+                                <small>192 kbps</small>
+
+                            </span>
+
+                        </label>
+
+
+                        <!-- Meister -->
+
+                        <label>
+
+                            <input
+                                type="radio"
+                                name="quality"
+                                value="320"
+                            >
+
+                            <span>
+
+                                <b>◈</b>
+
+                                Meister
+
+                                <small>320 kbps</small>
+
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                </fieldset>
+
+
+                <!-- Nutzungsrechte -->
+
+                <label class="rights">
+
+                    <input
+                        type="checkbox"
+                        id="rights"
+                        required
+                    >
+
+                    Ich darf dieses Video herunterladen
+                    und konvertieren.
+
+                </label>
+
+
+                <!-- Konvertierung starten -->
+
+                <button id="go" type="submit">
+
+                    ◈ Konvertierung starten
+
+                </button>
+
+
+                <!-- Statusanzeige -->
+
+                <p
+                    id="status"
+                    role="status"
+                    aria-live="polite">
+                </p>
+
+
+                <!-- Ausdaueranzeige -->
+
+                <progress
+                    id="progress"
+                    max="100"
+                    hidden>
+                </progress>
+
+
+                <!-- MP3-Download -->
+
+                <a
+                    id="download"
+                    download
+                    hidden>
+
+                    ◈ Schatztruhe öffnen – MP3 herunterladen
+
+                </a>
+
+
+                <p class="hint">
+
+                    Maximal 10 Minuten · Höhere Bitrate
+                    verbessert nicht die Originalqualität.
+
+                </p>
+
+            </form>
+
+        </section>
+
+
+        <!-- ==================================
+             SCHREIN 02 – ABENTEUERJOURNAL
+             ================================== -->
+
+        <section class="panel" id="journal">
+
+            <small>SCHREIN 02</small>
+
+            <h2>Abenteuerjournal</h2>
+
+
+            <!-- Krog-Samen -->
+
+            <div class="reward">
+
+                <b>✦</b>
+
+                <div>
+
+                    Krog-Samen
+
+                    <br>
+
+                    <small>
+
+                        Gesammelte Belohnungen
+
+                    </small>
+
+                </div>
+
+                <strong id="count">0</strong>
+
+            </div>
+
+
+            <!-- Konvertierungsverlauf -->
+
+            <h3>
+
+                Deine vergangenen Abenteuer
+
+            </h3>
+
+            <ul id="history"></ul>
+
+
+            <!-- Journal löschen -->
+
+            <button id="clear" type="button">
+
+                Journal löschen
+
+            </button>
+
+        </section>
+
+    </main>
+
+
+    <!-- ======================================
+         FOOTER
+         ====================================== -->
+
+    <footer>
+
+        <div class="ornament">
+
+            ━━━━ ▲ ━━━━
+
+        </div>
+
+        <strong>
+
+            Hyrule Audio Converter
+
+        </strong>
+
+        <p>
+
+            May the Goddess smile upon you.
+
+        </p>
+
+        <small>
+
+            Inoffizielles Fan-Projekt.
+            Nicht mit Nintendo verbunden.
+
+        </small>
+
+    </footer>
+
+</body>
+
+</html>
