@@ -25,80 +25,20 @@ function save(key, value) {
     } catch {}
 }
 
-let journal = read("hyruleJournalV2", []);
-let seeds = read("hyruleSeedsV2", 0);
-let blobUrl = null;
-
-
-/* ==========================================
-   ABENTEUERJOURNAL
-   ========================================== */
-
-function draw() {
-
-    $("count").textContent = seeds;
-
-    $("history").replaceChildren(
-
-        ...journal.map(item => {
-
-            const li = document.createElement("li");
-
-            li.textContent =
-                `${item.title} · ${item.quality} kbps · ${item.date}`;
-
-            return li;
-
-        })
-
-    );
-
-    save("hyruleJournalV2", journal);
-    save("hyruleSeedsV2", seeds);
-
-}
-
-draw();
-
-
-/* ==========================================
-   TAG- UND NACHTMODUS
-   ========================================== */
-
-document.body.classList.toggle(
-    "day",
-    read("hyruleDayV2", false)
-);
-
-$("mode").onclick = () => {
-
-    document.body.classList.toggle("day");
-
-    save(
-        "hyruleDayV2",
-        document.body.classList.contains("day")
-    );
-
-};
-
-
-/* ==========================================
-   JOURNAL LÖSCHEN
-   ========================================== */
-
-$("clear").onclick = () => {
-
-    if (confirm("Möchtest du dein Abenteuerjournal löschen?")) {
-
-        journal = [];
-
-        draw();
-
-    }
-
-};
-
-
+let journal=[], seeds=0, blobUrl=null, csrf="", user=null, registering=false;
+async function api(path, data){const r=await fetch('/api/'+path,data===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json','X-CSRF':csrf},body:JSON.stringify(data)});const d=await r.json();if(!r.ok)throw Error(d.error||'Serverfehler');return d;}
+function draw(){ $('count').textContent=seeds; $('history').replaceChildren(...journal.map(i=>{const li=document.createElement('li');li.textContent=`${i.title} · ${i.quality} kbps · ${i.date.slice(0,10)}`;return li;})); const ranks=[[0,'Reisender'],[1,'Schrein-Entdecker'],[5,'Krog-Freund'],[10,'Abenteurer von Hyrule'],[25,'Meister der Klänge'],[50,'Held von Hyrule'],[100,'Legendärer Recke'],[900,'Krog-Meister']];$('rank').textContent=ranks.filter(r=>seeds>=r[0]).pop()[1];$('achievements').textContent=ranks.slice(1).map(r=>(seeds>=r[0]?'✓ ':'◇ ')+r[0]+' Samen').join(' · ');}
+function apply(d){csrf=d.csrf;user=d.user;journal=d.journal||[];seeds=d.seeds||0;draw();document.querySelectorAll('.secret').forEach(b=>b.hidden=(d.discoveries||[]).includes(b.dataset.spot));}
+function unlock(){ $('gate').classList.add('opened');setTimeout(()=>{$('gate').close();$('world').inert=false;},850);}
+$('gate').showModal();$('gate').addEventListener('cancel',e=>e.preventDefault());api('account').then(d=>{apply(d);if(user)unlock();}).catch(e=>$('authStatus').textContent=e.message);
+$('toggleAuth').onclick=()=>{registering=!registering;$('nameLabel').hidden=!registering;$('name').required=registering;$('password').autocomplete=registering?'new-password':'current-password';$('toggleAuth').textContent=registering?'Bereits ein Konto? Anmelden':'Neu registrieren';};
+$('authForm').onsubmit=async e=>{e.preventDefault();$('authGo').disabled=true;try{apply(await api('auth',{register:registering,name:$('name').value,email:$('email').value,password:$('password').value}));$('password').value='';unlock();}catch(e){$('authStatus').textContent=e.message;}finally{$('authGo').disabled=false;}};
+$('logout').onclick=async()=>{try{await api('logout',{});location.reload();}catch(e){alert(e.message);}};
+$('clear').onclick=async()=>{if(confirm('Journal löschen?'))try{apply(await api('clear',{}));}catch(e){alert(e.message);}};
+const modes=['night','day','blood'];let mode=read('hyruleMode','night');function theme(){document.body.classList.remove('day','blood');if(mode!=='night')document.body.classList.add(mode);save('hyruleMode',mode);$('mode').textContent='☾ '+({night:'Nacht',day:'Tag',blood:'Blutmond'}[mode]);}theme();$('mode').onclick=()=>{mode=modes[(modes.indexOf(mode)+1)%3];theme();};
+$('wake').onclick=()=>{$('maronus').classList.remove('awake');void $('maronus').offsetWidth;$('maronus').classList.add('awake');$('sleep').textContent='!';$('speech').hidden=false;$('speech').textContent=`Ohh Hallo ${user}, du bist es! Sammel fleissig Krogsamen es gibt noch viele zu finden.`;};
+document.querySelectorAll('.secret').forEach(b=>b.onclick=async()=>{try{apply(await api('discover',{spot:b.dataset.spot}));$('status').textContent='Du hast einen Krog gefunden!';}catch(e){alert(e.message);}});
+let previewTimer; $('url').addEventListener('input',()=>{clearTimeout(previewTimer);$('preview').hidden=true;const url=normalizeYouTubeURL($('url').value);if(!url)return;previewTimer=setTimeout(async()=>{const id=new URL(url).searchParams.get('v');$('thumb').src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';$('videoTitle').textContent='Sheikah-Stein scannt …';$('duration').textContent='';$('preview').hidden=false;try{const d=await api('preview?url='+encodeURIComponent(url));if(normalizeYouTubeURL($('url').value)!==url)return;$('videoTitle').textContent=d.title||'Video';$('duration').textContent=d.duration?Math.floor(d.duration/60)+':'+String(d.duration%60).padStart(2,'0'):'';}catch(e){$('videoTitle').textContent='Vorschau eingeschränkt';}},650);});
 /* ==========================================
    YOUTUBE-LINK BEREINIGEN
    ========================================== */
@@ -247,7 +187,7 @@ $("form").onsubmit = async event => {
 
     $("download").hidden = true;
 
-    $("progress").hidden = false;
+    $("wheel").hidden = false;
 
     $("progress").removeAttribute("value");
 
@@ -288,7 +228,7 @@ $("form").onsubmit = async event => {
             method: "POST",
 
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json", "X-CSRF": csrf
             },
 
             body: JSON.stringify({
@@ -373,26 +313,9 @@ $("form").onsubmit = async event => {
 
         /* Krog-Samen hinzufügen */
 
-        seeds++;
-
-
-        /* Abenteuerjournal aktualisieren */
-
-        journal.unshift({
-
-            title: title,
-
-            quality: quality,
-
-            date: new Date().toLocaleDateString("de-CH")
-
-        });
-
-        journal = journal.slice(0, 30);
-
-        draw();
-
-
+        try {apply(await api('account'));} catch(e) {console.error(e);}
+        $('maronus').classList.add('awake');
+        $('download').classList.remove('opened');
         /* Erfolgsmeldung */
 
         $("status").textContent =
@@ -407,7 +330,7 @@ $("form").onsubmit = async event => {
         $("status").textContent =
             "⚠ " + error.message;
 
-        $("progress").hidden = true;
+        $("wheel").hidden = true;
 
         console.error("Konvertierungsfehler:", error);
 
@@ -418,8 +341,10 @@ $("form").onsubmit = async event => {
         $("go").textContent =
             "◈ Konvertierung starten";
 
-        $("progress").hidden = true;
+        $("wheel").hidden = true;
 
     }
 
 };
+
+$("download").addEventListener("click",()=>$("download").classList.add("opened"));

@@ -3,3 +3,4 @@ Flask-Limiter
 yt-dlp[default]
 gunicorn
 imageio-ffmpeg
+psycopg[binary]

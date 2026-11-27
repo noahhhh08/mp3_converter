@@ -25,6 +25,8 @@
 </head>
 
 <body>
+<dialog id="gate"><div class="gate-inner"><img class="chest" src="/static/chest.svg" alt="Monster-Schatztruhe"><h2>Willkommen in Hyrule</h2><p>Beginne dein musikalisches Abenteuer.</p><button id="toggleAuth" type="button">Neu registrieren</button><form id="authForm"><label id="nameLabel" hidden>Abenteurername<input id="name" maxlength="40"></label><label>E-Mail<input id="email" type="email" required autocomplete="email"></label><label>Passwort<input id="password" type="password" minlength="10" maxlength="128" required autocomplete="current-password"></label><button id="authGo">Schatztruhe öffnen</button><p id="authStatus" role="status"></p></form></div></dialog>
+<div id="world" inert>
 
     <!-- ======================================
          NAVIGATION
@@ -49,10 +51,10 @@
             </a>
 
             <button id="mode" type="button">
-                ☾ Tag / Nacht
+                ☾ Design wechseln
             </button>
 
-        </nav>
+        <button id="logout">Abmelden</button></nav>
 
     </header>
 
@@ -96,7 +98,7 @@
 
             </p>
 
-        </section>
+        <button class="secret" data-spot="hero" aria-label="Versteckten Krog entdecken">❧</button></section>
 
 
         <!-- ==================================
@@ -138,7 +140,7 @@
 
                 <!-- Audioqualität -->
 
-                <fieldset>
+                <div id="preview" class="preview" hidden><img id="thumb" alt="Videovorschau"><div><strong id="videoTitle"></strong><p id="duration"></p></div></div><fieldset>
 
                     <legend>
 
@@ -258,7 +260,7 @@
 
                 <!-- Ausdaueranzeige -->
 
-                <progress
+                <div id="wheel" hidden role="status" aria-label="Konvertierung läuft"></div><progress
                     id="progress"
                     max="100"
                     hidden>
@@ -272,7 +274,7 @@
                     download
                     hidden>
 
-                    ◈ Schatztruhe öffnen – MP3 herunterladen
+                    <img class="chest" src="/static/chest.svg" alt="">◈ Schatztruhe öffnen – MP3 herunterladen
 
                 </a>
 
@@ -333,7 +335,7 @@
 
             </h3>
 
-            <ul id="history"></ul>
+            <p id="rank"></p><div id="achievements"></div><ul id="history"></ul><button class="secret" data-spot="journal" aria-label="Versteckten Krog entdecken">❧</button>
 
 
             <!-- Journal löschen -->
@@ -346,7 +348,7 @@
 
         </section>
 
-    </main>
+    <aside id="maronus"><div id="sleep">Zzz</div><img src="/static/maronus.svg" alt="Maronus"><button id="wake">Maronus aufwecken</button><p id="speech" hidden></p></aside></main>
 
 
     <!-- ======================================
@@ -380,7 +382,7 @@
 
         </small>
 
-    </footer>
+    <button class="secret" data-spot="footer" aria-label="Versteckten Krog entdecken">❧</button></footer></div>
 
 </body>
 

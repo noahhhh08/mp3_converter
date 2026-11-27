@@ -5,6 +5,12 @@
 # ==========================================
 
 import io
+import sqlite3
+import secrets
+from contextlib import contextmanager
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask import session
+from functools import wraps
 import json
 import os
 import re
@@ -83,6 +89,109 @@ print("FFmpeg gefunden:", FFMPEG_PATH)
 # ==========================================
 # WEBSITE LADEN
 # ==========================================
+
+
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER")))
+
+@contextmanager
+def db():
+    url = os.environ.get("DATABASE_URL")
+    if url:
+        import psycopg
+        conn = psycopg.connect(url)
+    else:
+        if os.environ.get("RENDER"):
+            raise RuntimeError("DATABASE_URL fehlt")
+        conn = sqlite3.connect(ROOT / "adventure.sqlite3")
+    try:
+        conn.execute("CREATE TABLE IF NOT EXISTS accounts (email TEXT PRIMARY KEY, name TEXT NOT NULL, password TEXT NOT NULL, seeds INTEGER NOT NULL DEFAULT 0)")
+        conn.execute("CREATE TABLE IF NOT EXISTS adventures (email TEXT NOT NULL, title TEXT NOT NULL, quality TEXT NOT NULL, created TEXT NOT NULL)")
+        conn.execute("CREATE TABLE IF NOT EXISTS discoveries (email TEXT NOT NULL, spot TEXT NOT NULL, PRIMARY KEY(email,spot))")
+        yield lambda sql, args=(): conn.execute(sql.replace("?", "%s") if url else sql, args)
+        conn.commit()
+    finally:
+        conn.close()
+
+def protected(fn):
+    @wraps(fn)
+    def wrapped(*args, **kwargs):
+        if not session.get("email"):
+            return jsonify(error="Bitte anmelden."), 401
+        return fn(*args, **kwargs)
+    return wrapped
+
+@app.before_request
+def csrf_guard():
+    if request.method == "POST" and request.path.startswith("/api/"):
+        if not request.is_json or not secrets.compare_digest(request.headers.get("X-CSRF", ""), session.get("csrf", "missing")):
+            return jsonify(error="Sitzung abgelaufen. Bitte neu laden."), 403
+
+@app.get("/api/account")
+def account():
+    session.setdefault("csrf", secrets.token_hex(24))
+    email = session.get("email")
+    result = dict(csrf=session["csrf"], user=None)
+    if email:
+        with db() as q:
+            row = q("SELECT name,seeds FROM accounts WHERE email=?", (email,)).fetchone()
+            if row:
+                result.update(user=row[0], seeds=row[1], journal=[dict(title=r[0],quality=r[1],date=r[2]) for r in q("SELECT title,quality,created FROM adventures WHERE email=? ORDER BY created DESC LIMIT 30", (email,)).fetchall()], discoveries=[r[0] for r in q("SELECT spot FROM discoveries WHERE email=?", (email,)).fetchall()])
+    return jsonify(result)
+
+@app.post("/api/auth")
+@limiter.limit("10 per minute")
+def auth():
+    d = request.get_json(silent=True) or {}
+    if not isinstance(d, dict): return jsonify(error="Ungültige Anfrage"),400
+    email = str(d.get("email", "")).strip().lower()
+    password = str(d.get("password", ""))
+    name = str(d.get("name", "")).strip()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or len(email)>254 or not 10<=len(password)<=128:
+        return jsonify(error="Gültige E-Mail und Passwort mit 10–128 Zeichen erforderlich."),400
+    with db() as q:
+        if d.get("register") is True:
+            if not 1<=len(name)<=40: return jsonify(error="Name erforderlich."),400
+            cursor=q("INSERT INTO accounts(email,name,password) VALUES(?,?,?) ON CONFLICT(email) DO NOTHING", (email,name,generate_password_hash(password)))
+            if cursor.rowcount != 1: return jsonify(error="Registrierung nicht möglich."),409
+        else:
+            row=q("SELECT password FROM accounts WHERE email=?",(email,)).fetchone()
+            if not row or not check_password_hash(row[0],password): return jsonify(error="Anmeldung fehlgeschlagen."),401
+    session.clear(); session.update(email=email,csrf=secrets.token_hex(24))
+    return account()
+
+@app.post("/api/logout")
+def logout():
+    session.clear(); return jsonify(ok=True)
+
+@app.post("/api/clear")
+@protected
+def clear():
+    with db() as q: q("DELETE FROM adventures WHERE email=?",(session["email"],))
+    return account()
+
+@app.post("/api/discover")
+@protected
+def discover():
+    spot=(request.get_json(silent=True) or {}).get("spot")
+    if spot not in ("hero","footer","journal"): return jsonify(error="Unbekannter Krog"),400
+    with db() as q:
+        c=q("INSERT INTO discoveries VALUES(?,?) ON CONFLICT DO NOTHING",(session["email"],spot))
+        if c.rowcount: q("UPDATE accounts SET seeds=seeds+1 WHERE email=?",(session["email"],))
+    return account()
+
+@app.get("/api/preview")
+@protected
+@limiter.limit("10 per minute")
+def preview():
+    url=normalize(request.args.get("url"))
+    if not url: return jsonify(error="Ungültiger Link"),400
+    try:
+        info=json.loads(subprocess.run(base_command()+["--skip-download","--dump-single-json","--",url],capture_output=True,text=True,check=True,timeout=25).stdout)
+        return jsonify(title=info.get("title"),duration=info.get("duration"))
+    except Exception:
+        return jsonify(error="Vorschau nicht verfügbar"),502
+
 
 @app.get("/")
 def index():
@@ -243,6 +352,7 @@ def base_command():
 
 @app.post("/api/convert")
 @limiter.limit("5 per hour")
+@protected
 def convert():
 
     data = request.get_json(silent=True)
@@ -596,6 +706,10 @@ def convert():
 
             print("Konvertierung erfolgreich:", title)
 
+            from datetime import datetime, timezone
+            with db() as q:
+                q("UPDATE accounts SET seeds=seeds+1 WHERE email=?", (session["email"],))
+                q("INSERT INTO adventures VALUES(?,?,?,?)", (session["email"],title,quality,datetime.now(timezone.utc).isoformat()))
             return response
 
 
