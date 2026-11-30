@@ -1,6 +1,5 @@
 Flask
 Flask-Limiter
-yt-dlp[default]
-gunicorn
+yt-dlp
 imageio-ffmpeg
-psycopg[binary]
+gunicorn

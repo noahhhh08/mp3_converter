@@ -1,4 +1,3 @@
-
 /* ==========================================
    HYRULE AUDIO CONVERTER
    Collector's Guide Edition
@@ -571,7 +570,7 @@ progress:indeterminate::-webkit-progress-bar {
 }
 
 #history li::before {
-    content: "◈";
+    content: "â—ˆ";
     position: absolute;
     left: 0;
     color: var(--blue);
@@ -616,7 +615,7 @@ progress:indeterminate::-webkit-progress-bar {
     }
 
     nav a::before {
-        content: "◇";
+        content: "â—‡";
         position: absolute;
         left: -21px;
         color: var(--gold);
@@ -633,7 +632,7 @@ progress:indeterminate::-webkit-progress-bar {
 }
 
 /* ==========================================
-   TAGMODUS – PERGAMENT EDITION
+   TAGMODUS â€“ PERGAMENT EDITION
    ========================================== */
 
 body.day {
@@ -766,3 +765,5 @@ footer small {
 }
 #gate{width:min(440px,94vw);max-height:94vh;overflow:auto;background:var(--panel);background-image:var(--pattern);color:var(--text);border:1px solid var(--gold);padding:25px;text-align:center}#gate::backdrop{background:#100607ed;backdrop-filter:blur(8px)}#gate form{margin:15px 0}#gate label{display:block;text-align:left;margin:12px 0}#gate input{display:block;width:100%;padding:10px;background:var(--background);color:var(--text);border:1px solid var(--border)}.chest{display:block;width:180px;max-width:100%;margin:auto;filter:drop-shadow(0 0 15px #b55cff88);transition:transform .8s}.opened .chest{transform:rotateX(-35deg) translateY(-12px);filter:drop-shadow(0 0 35px gold)}.preview{display:flex;gap:15px;align-items:center;border:3px double var(--blue);padding:12px;margin:12px 0;background:var(--background)}.preview img{width:35%;border-radius:8px}#wheel{width:72px;height:72px;border:7px solid #26442c;border-top-color:#a8ed65;border-right-color:#a8ed65;border-radius:50%;margin:20px auto;animation:spin 1s linear infinite;box-shadow:0 0 15px #a8ed6566}@keyframes spin{to{transform:rotate(360deg)}}#maronus{text-align:center;width:230px;margin:auto}#maronus img{width:100%;filter:drop-shadow(0 10px 12px #0008);animation:floating 4s infinite}#maronus.awake img{animation:jump .65s ease}@keyframes jump{40%{transform:translateY(-35px) rotate(-8deg)}70%{transform:rotate(7deg)}}#speech{background:var(--panel);border:1px solid var(--gold);padding:12px;color:var(--text)}#sleep{color:var(--blue);font-size:24px}.secret{border:0;opacity:.4;font-size:20px}.secret:hover,.secret:focus{opacity:1}#achievements{color:var(--gold);font-size:13px}body.blood{--background:#190407;--panel:#2b0a10;--blue:#ff777b;--gold:#efb3a0;--border:#a54c52}body.blood .hero::after{filter:hue-rotate(150deg)}body.blood #go,body.blood .orbs input:checked+span{background:#45141a}body.blood::before{content:'';position:fixed;right:9%;top:25%;width:120px;height:120px;border-radius:50%;background:#b91c32;box-shadow:0 0 100px #e82a3b88;pointer-events:none;z-index:-1}@media(min-width:1450px){#maronus{position:fixed;right:3%;top:38%;width:min(230px,15vw)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#profiles{display:grid;gap:8px;margin:15px 0}#profiles button{width:100%}#profileName{color:var(--gold)}[hidden]{display:none!important}
